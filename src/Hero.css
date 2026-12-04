@@ -1,23 +1,26 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap');
 
 /* ============================================================
-   ZONEX EDUHUB – Hero (blue & white, cinematic laptop scene)
+   ZONEX EDUHUB – Hero (black & #E2E205 yellow, cinematic laptop)
    The sequence is driven by GSAP in Hero.jsx. Everything here
    defaults to the FINAL visible state, so reduced-motion users
    (and the moment before JS runs) see a finished composition.
    ============================================================ */
 
 .zx-hero {
-  --zx-navy: #040e1a;
-  --zx-midnight: #071c35;
-  --zx-blue: #147dff;
-  --zx-blue-bright: #35a7ff;
-  --zx-blue-light: #7dd8ff;
+  --zx-y: #e2e205;
+  --zx-y-rgb: 226, 226, 5;
+  --zx-y-soft: #f4f46a;
+  --zx-black: #050505;
+  --zx-charcoal: #0c0c0a;
+  --zx-graphite: #161614;
+  --zx-graphite-2: #232320;
   --zx-white: #ffffff;
   --zx-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  /* laptop width: limited by viewport width AND height so the laptop + description + BOTH buttons
-     always fit above the ticker (1.42 = laptop height ratio + base + gap, so nothing is cut off) */
-  --zx-lw: max(300px, min(900px, 70vw, calc((100vh - 360px) * 1.42)));
+
+  /* LAPTOP SIZE */
+  --zx-lw: max(300px, min(1180px, 88vw, calc((100vh - 300px) * 1.46)));
+  --zx-lw: max(300px, min(1180px, 88vw, calc((100svh - 300px) * 1.46)));
 
   position: relative;
   width: 100vw !important;
@@ -26,19 +29,23 @@
   right: 50% !important;
   margin-left: -50vw !important;
   margin-right: -50vw !important;
-  /* Same height / ending as before */
-  height: calc(100vh - 85px);
-  min-height: 620px;
-  margin-top: 0;
-  padding: 30px 6% 50px; /* 50px bottom = ticker height */
+  /* Hero.jsx sets --zx-pull so the hero background runs behind the floating navbar */
+  margin-top: calc(var(--zx-pull, 0px) * -1);
+  height: auto;
+  min-height: 100vh;
+  min-height: 100svh;
+  /* GAP UNDER THE NAVBAR */
+  --zx-top: 108px;
+  padding: var(--zx-top) 4% 58px; /* 50px ticker + 8px breathing space */
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  justify-content: center;
   overflow: hidden;
   box-sizing: border-box;
-  background-color: var(--zx-navy);
+  background-color: var(--zx-black);
   color: var(--zx-white);
   font-family: 'Inter', sans-serif;
-  animation: zxPageIn 0.9s ease both; /* opacity only, so the fixed WhatsApp button is unaffected */
+  animation: zxPageIn 0.5s ease both;
 }
 
 .zx-hero *,
@@ -52,7 +59,7 @@
   to { opacity: 1; }
 }
 
-/* ---------- Background lighting (dark -> blue) ---------- */
+/* ---------- Background lighting (black -> yellow haze) ---------- */
 .zx-bg {
   position: absolute;
   inset: 0;
@@ -63,17 +70,18 @@
 .zx-bg-base {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 46%, var(--zx-midnight) 0%, var(--zx-navy) 72%);
-  animation: zxFadeIn 2.6s ease both;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(var(--zx-y-rgb), 0.07) 0%, transparent 46%),
+    radial-gradient(circle at 50% 46%, var(--zx-graphite) 0%, var(--zx-black) 74%);
+  animation: zxFadeIn 1.2s ease both;
 }
-/* diagonal light streaks on the "wall" behind the laptop (blue version of the reference planks) */
 .zx-bg-beams {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   height: 62%;
-  background: repeating-linear-gradient(118deg, rgba(53, 167, 255, 0.075) 0 90px, rgba(53, 167, 255, 0.012) 90px 190px);
+  background: repeating-linear-gradient(118deg, rgba(var(--zx-y-rgb), 0.06) 0 90px, rgba(var(--zx-y-rgb), 0.01) 90px 190px);
   -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 92%);
   mask-image: linear-gradient(180deg, #000 0%, transparent 92%);
 }
@@ -88,16 +96,16 @@
   right: 4%;
   width: 56vw;
   height: 56vw;
-  background: radial-gradient(circle, rgba(53, 167, 255, 0.14) 0%, rgba(20, 125, 255, 0.04) 50%, transparent 70%);
-  animation: zxFadeIn 3s ease 0.2s both, zxDriftA 16s ease-in-out infinite alternate;
+  background: radial-gradient(circle, rgba(var(--zx-y-rgb), 0.13) 0%, rgba(var(--zx-y-rgb), 0.04) 50%, transparent 70%);
+  animation: zxFadeIn 1.5s ease 0.1s both, zxDriftA 16s ease-in-out infinite alternate;
 }
 .zx-bg-glow--b {
   bottom: -20%;
   left: 18%;
   width: 40vw;
   height: 40vw;
-  background: radial-gradient(circle, rgba(20, 125, 255, 0.09) 0%, transparent 68%);
-  animation: zxFadeIn 3.4s ease 0.6s both, zxDriftB 20s ease-in-out infinite alternate;
+  background: radial-gradient(circle, rgba(var(--zx-y-rgb), 0.09) 0%, transparent 68%);
+  animation: zxFadeIn 1.6s ease 0.2s both, zxDriftB 20s ease-in-out infinite alternate;
 }
 @keyframes zxFadeIn {
   from { opacity: 0; }
@@ -117,9 +125,9 @@
   bottom: 0;
   left: -40%;
   width: 40%;
-  background: linear-gradient(100deg, transparent 0%, rgba(53, 167, 255, 0.1) 50%, transparent 100%);
+  background: linear-gradient(100deg, transparent 0%, rgba(var(--zx-y-rgb), 0.09) 50%, transparent 100%);
   opacity: 0;
-  animation: zxSweep 2.8s var(--zx-ease) 3s both;
+  animation: zxSweep 2s var(--zx-ease) 1.6s both;
 }
 @keyframes zxSweep {
   0% { opacity: 0; transform: translateX(0); }
@@ -132,7 +140,39 @@
   width: 100%;
   height: 100%;
   opacity: 0;
-  animation: zxFadeIn 2.4s ease 1s forwards;
+  animation: zxFadeIn 1.2s ease 0.4s forwards;
+}
+
+/* decorative floating candles at the sides */
+.zx-bg-candles {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: zxFadeIn 1.2s ease 1.8s forwards;
+}
+.zx-bg-candles span {
+  position: absolute;
+  left: var(--x);
+  bottom: var(--b);
+  width: 7px;
+  height: var(--h);
+  border-radius: 1px;
+  background: linear-gradient(180deg, rgba(var(--zx-y-rgb), 0.2), rgba(var(--zx-y-rgb), 0.04));
+  animation: zxCandle 7s ease-in-out var(--d) infinite alternate;
+}
+.zx-bg-candles span::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -22%;
+  bottom: -22%;
+  width: 1px;
+  transform: translateX(-50%);
+  background: rgba(var(--zx-y-rgb), 0.18);
+}
+@keyframes zxCandle {
+  from { transform: translate3d(0, 10px, 0) scaleY(0.9); }
+  to { transform: translate3d(0, -16px, 0) scaleY(1.08); }
 }
 
 /* ---------- Layout ---------- */
@@ -143,7 +183,7 @@
   max-width: 1360px;
   margin: 0 auto;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
 }
 .zx-stage {
@@ -159,7 +199,10 @@
 .zx-cam {
   position: relative;
   transform-style: preserve-3d;
-  pointer-events: none; /* the laptop is a scene; it never blocks the buttons */
+  pointer-events: none;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 .zx-cam--scroll {
   width: var(--zx-lw);
@@ -169,31 +212,47 @@
 }
 .zx-laptop-float {
   position: relative;
-  animation: zxLaptopFloat 8s ease-in-out 6s infinite;
+  animation: zxLaptopFloat 8s ease-in-out 3.4s infinite;
 }
 @keyframes zxLaptopFloat {
   0%, 100% { transform: translate3d(0, 0, 0); }
   50% { transform: translate3d(0, -6px, 0); }
 }
 
-/* blue light spilling from the screen */
+/* yellow light spilling from the screen */
 .zx-stage-glow {
   position: absolute;
   inset: -34% -28%;
   z-index: -1;
-  background: radial-gradient(ellipse at 50% 44%, rgba(53, 167, 255, 0.3) 0%, rgba(20, 125, 255, 0.1) 40%, transparent 68%);
+  background: radial-gradient(ellipse at 50% 44%, rgba(var(--zx-y-rgb), 0.26) 0%, rgba(var(--zx-y-rgb), 0.08) 40%, transparent 68%);
 }
 
 /* ---------- Laptop ---------- */
 .zx-lid {
-  padding: 1.1% 1.1% 1.4%;
-  border-radius: 18px 18px 8px 8px;
-  background: linear-gradient(160deg, #13243b 0%, #08121f 60%, #050b14 100%);
-  border: 1px solid rgba(125, 216, 255, 0.28);
+  position: relative;
+  padding: 1.1% 1.1% 1.5%;
+  border-radius: 20px 20px 8px 8px;
+  background: linear-gradient(160deg, #2a2a26 0%, #121210 55%, #070706 100%);
+  border: 1px solid rgba(var(--zx-y-rgb), 0.35);
   box-shadow:
-    0 0 0 1px rgba(4, 14, 26, 0.9),
-    0 0 60px rgba(20, 125, 255, 0.28),
-    0 24px 60px rgba(0, 0, 0, 0.55);
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 0 2px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(5, 5, 5, 0.9),
+    0 0 70px rgba(var(--zx-y-rgb), 0.25),
+    0 30px 70px rgba(0, 0, 0, 0.7),
+    0 60px 120px rgba(0, 0, 0, 0.5);
+}
+.zx-lid::before {
+  content: '';
+  position: absolute;
+  top: 0.45%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #000;
+  box-shadow: 0 0 0 1px rgba(var(--zx-y-rgb), 0.25);
 }
 .zx-screen {
   position: relative;
@@ -201,7 +260,7 @@
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border-radius: 8px;
-  background: radial-gradient(circle at 60% 60%, #07182c 0%, #030a14 80%);
+  background: radial-gradient(circle at 60% 60%, #14140c 0%, #050504 80%);
   container-type: inline-size;
 }
 .zx-chart-canvas {
@@ -215,10 +274,9 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(3, 10, 20, 0.78) 0%, rgba(3, 10, 20, 0.38) 46%, transparent 78%),
-    radial-gradient(ellipse at 50% 120%, rgba(53, 167, 255, 0.1), transparent 60%);
+    linear-gradient(180deg, rgba(5, 5, 4, 0.8) 0%, rgba(5, 5, 4, 0.38) 46%, transparent 78%),
+    radial-gradient(ellipse at 50% 120%, rgba(var(--zx-y-rgb), 0.1), transparent 60%);
 }
-/* tiny browser chrome: three dots + address pill (no text) */
 .zx-screen-chrome {
   position: absolute;
   top: 3.2%;
@@ -232,14 +290,14 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: rgba(125, 216, 255, 0.35);
+  background: rgba(var(--zx-y-rgb), 0.4);
 }
 .zx-screen-chrome span {
   margin-left: 10px;
   height: 7px;
   width: 22%;
   border-radius: 4px;
-  background: rgba(125, 216, 255, 0.12);
+  background: rgba(var(--zx-y-rgb), 0.14);
 }
 .zx-screen-copy {
   position: absolute;
@@ -252,7 +310,7 @@
 .zx-screen-glare {
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, rgba(255, 255, 255, 0.07) 0%, transparent 32%);
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.08) 0%, transparent 32%);
   pointer-events: none;
 }
 
@@ -261,12 +319,12 @@
   position: relative;
   width: 114%;
   margin-left: -7%;
-  height: calc(var(--zx-lw) * 0.026);
+  height: calc(var(--zx-lw) * 0.028);
   min-height: 9px;
   border-radius: 0 0 26px 26px / 0 0 14px 14px;
-  background: linear-gradient(180deg, #1c3047 0%, #0b1726 55%, #050b14 100%);
-  border-top: 1px solid rgba(125, 216, 255, 0.4);
-  box-shadow: 0 20px 55px rgba(20, 125, 255, 0.35), 0 8px 18px rgba(0, 0, 0, 0.6);
+  background: linear-gradient(180deg, #34342e 0%, #14140f 55%, #070706 100%);
+  border-top: 1px solid rgba(var(--zx-y-rgb), 0.5);
+  box-shadow: 0 20px 55px rgba(var(--zx-y-rgb), 0.3), 0 10px 22px rgba(0, 0, 0, 0.75);
 }
 .zx-base::after {
   content: '';
@@ -277,7 +335,7 @@
   height: 46%;
   transform: translateX(-50%);
   border-radius: 0 0 10px 10px;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.5);
 }
 .zx-desk-glow {
   position: absolute;
@@ -286,7 +344,7 @@
   width: 110%;
   height: 22%;
   transform: translateX(-50%);
-  background: radial-gradient(ellipse at 50% 0%, rgba(53, 167, 255, 0.35) 0%, transparent 70%);
+  background: radial-gradient(ellipse at 50% 0%, rgba(var(--zx-y-rgb), 0.32) 0%, transparent 70%);
   filter: blur(8px);
 }
 
@@ -299,27 +357,38 @@
   line-height: 1.12;
   letter-spacing: -0.02em;
   color: var(--zx-white);
-  text-shadow: 0 2px 18px rgba(3, 10, 20, 0.8);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
 }
+
 @supports (font-size: 1cqw) {
   .zx-title { font-size: 6.1cqw; }
+}
+
+/* WORD SPACING FIX
+   Visible space between two words = gap + the mask's left padding + the next mask's right padding
+   = 0.06em + 0.12em + 0.12em = 0.30em.  The old negative HORIZONTAL margin (-0.1em each side)
+   was removed, so nothing can eat the space any more.
+   To change the space, edit ONLY --zx-word-gap:  0.02em = tighter, 0.14em = wider. */
+.zx-title {
+  --zx-word-gap: 0.06em;
 }
 .zx-line {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 0.26em;
+  column-gap: var(--zx-word-gap) !important;
 }
 .zx-mask {
   display: inline-block;
   overflow: hidden;
-  padding: 0.08em 0.1em;
-  margin: -0.08em -0.1em;
+  padding: 0.08em 0.12em !important;
+  margin: -0.08em 0 !important; /* vertical only, no horizontal negative margin */
 }
 .zx-word {
   display: inline-block;
 }
-.zx-blue {
-  color: var(--zx-blue-bright);
+.zx-yellow {
+  color: var(--zx-y);
+  text-shadow: none;
 }
 
 /* ---------- Description & CTAs (outside the laptop) ---------- */
@@ -327,20 +396,20 @@
   position: relative;
   z-index: 4;
   width: 100%;
-  max-width: 640px;
-  margin-top: calc(var(--zx-lw) * 0.04 + 14px);
+  max-width: 760px;
+  margin-top: calc(var(--zx-lw) * 0.02 + 10px);
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
 }
 .zx-desc {
-  max-width: 560px;
-  margin: 0 0 24px;
-  font-size: 1.02rem;
-  line-height: 1.65;
+  max-width: 700px;
+  margin: 0 0 18px;
+  font-size: 1rem;
+  line-height: 1.6;
   font-weight: 400;
-  color: rgba(220, 240, 255, 0.78);
+  color: rgba(255, 255, 255, 0.78);
 }
 .zx-cta {
   display: flex;
@@ -359,37 +428,39 @@
   border-radius: 10px;
   font-family: 'Inter', sans-serif;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
-  transition: transform 0.3s var(--zx-ease), box-shadow 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+  transition: transform 0.3s var(--zx-ease), box-shadow 0.3s ease, background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
 }
 .zx-btn:focus-visible,
 .zx-wa:focus-visible {
-  outline: 2px solid var(--zx-blue-light);
+  outline: 2px solid var(--zx-y);
   outline-offset: 3px;
 }
 .zx-btn--primary {
-  color: var(--zx-white);
-  background: linear-gradient(135deg, var(--zx-blue) 0%, #0b5fd1 100%);
-  border: 1px solid rgba(125, 216, 255, 0.35);
-  box-shadow: 0 6px 22px rgba(20, 125, 255, 0.3);
+  color: #0a0a05;
+  background: linear-gradient(135deg, var(--zx-y) 0%, #bcbc04 100%);
+  border: 1px solid rgba(255, 255, 140, 0.6);
+  box-shadow: 0 6px 24px rgba(var(--zx-y-rgb), 0.32);
 }
 .zx-btn--primary:hover {
-  background: linear-gradient(135deg, var(--zx-blue-bright) 0%, var(--zx-blue) 100%);
+  background: linear-gradient(135deg, var(--zx-y-soft) 0%, var(--zx-y) 100%);
   transform: translateY(-2px);
-  box-shadow: 0 10px 28px rgba(53, 167, 255, 0.42);
+  box-shadow: 0 10px 30px rgba(var(--zx-y-rgb), 0.5);
 }
 .zx-btn--ghost {
   color: var(--zx-white);
-  background: rgba(7, 21, 40, 0.5);
-  border: 1px solid rgba(125, 216, 255, 0.3);
+  background: rgba(22, 22, 20, 0.6);
+  border: 1px solid rgba(var(--zx-y-rgb), 0.45);
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
 .zx-btn--ghost:hover {
-  border-color: var(--zx-blue-bright);
-  background: rgba(20, 125, 255, 0.14);
+  color: var(--zx-y);
+  border-color: var(--zx-y);
+  background: rgba(var(--zx-y-rgb), 0.1);
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(53, 167, 255, 0.2);
+  box-shadow: 0 6px 22px rgba(var(--zx-y-rgb), 0.22);
 }
 
 /* ---------- Floating WhatsApp ---------- */
@@ -414,23 +485,23 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--zx-blue) 0%, #071528 100%);
-  border: 1px solid var(--zx-blue-bright);
-  box-shadow: 0 8px 25px rgba(20, 125, 255, 0.45);
+  background: linear-gradient(135deg, var(--zx-graphite-2) 0%, #050505 100%);
+  border: 1px solid var(--zx-y);
+  box-shadow: 0 8px 25px rgba(var(--zx-y-rgb), 0.4);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
-.zx-wa-icon { width: 30px; height: 30px; fill: var(--zx-white); }
+.zx-wa-icon { width: 30px; height: 30px; fill: var(--zx-y); }
 .zx-wa-ring {
   position: absolute;
   inset: 0;
   z-index: 1;
   border-radius: 50%;
-  border: 2px solid rgba(53, 167, 255, 0.5);
+  border: 2px solid rgba(var(--zx-y-rgb), 0.5);
   animation: zxPulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 .zx-wa:hover .zx-wa-btn {
   transform: scale(1.08);
-  box-shadow: 0 12px 30px rgba(53, 167, 255, 0.7);
+  box-shadow: 0 12px 30px rgba(var(--zx-y-rgb), 0.65);
 }
 @keyframes zxPulse {
   0% { transform: scale(1); opacity: 0.9; }
@@ -448,11 +519,11 @@
   align-items: center;
   overflow: hidden;
   z-index: 10;
-  background: rgba(4, 14, 26, 0.88);
+  background: rgba(5, 5, 5, 0.9);
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  border-top: 1px solid rgba(53, 167, 255, 0.15);
+  border-top: 1px solid rgba(var(--zx-y-rgb), 0.22);
 }
-/* 4 identical copies + margin-based spacing => moving exactly 25% loops with no gap or jump */
 .zx-ticker-track {
   display: flex;
   width: max-content;
@@ -468,41 +539,69 @@
   font-size: 14px;
   font-family: 'Space Grotesk', 'Inter', sans-serif;
 }
-.zx-ticker-symbol { color: var(--zx-blue-light); opacity: 0.85; font-weight: 600; }
+.zx-ticker-symbol { color: var(--zx-y); opacity: 0.85; font-weight: 600; }
 .zx-ticker-price { color: var(--zx-white); font-weight: 700; }
-.zx-ticker-change.positive { color: var(--zx-blue-bright); font-weight: 600; }
-.zx-ticker-change.negative { color: #a9c7e8; font-weight: 600; }
+.zx-ticker-change.positive { color: var(--zx-y-soft); font-weight: 600; }
+.zx-ticker-change.negative { color: #b8b8b0; font-weight: 600; }
 @keyframes zxTicker {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(-25%, 0, 0); }
 }
 
-/* ---------- Responsive ---------- */
+/* ---------- Large desktops ---------- */
+@media screen and (min-width: 1700px) {
+  .zx-desc { font-size: 1.1rem; max-width: 640px; }
+  .zx-below { max-width: 720px; }
+}
+
+/* ---------- Tablet & phones ---------- */
 @media screen and (max-width: 968px) {
   .zx-hero {
-    --zx-lw: min(92vw, 600px);
+    --zx-lw: min(94vw, 680px);
+    --zx-top: 84px;
     height: auto;
-    min-height: calc(100vh - 85px);
-    min-height: calc(100svh - 85px); /* fills the phone screen, content centred */
-    padding: 30px 4% 72px; /* 50px ticker + 22px breathing space under the buttons */
+    min-height: 100vh;
+    min-height: 100svh; /* hero fills the phone screen instead of shrinking */
+    padding: var(--zx-top) 3% 66px;
+    align-items: center;
   }
+  .zx-screen { aspect-ratio: 3 / 2; } /* taller screen = bigger heading + chart */
+  .zx-title { font-size: clamp(1rem, 4.6vw, 2rem); }
+  @supports (font-size: 1cqw) { .zx-title { font-size: 6.6cqw; } }
+  .zx-screen-copy { padding: 8% 5% 0; }
   .zx-below { max-width: 100%; }
+  .zx-base { width: 104%; margin-left: -2%; }
   .zx-wa { bottom: 65px; right: 20px; width: 60px; height: 60px; }
   .zx-wa-btn { width: 52px; height: 52px; }
+  .zx-bg-candles span:nth-child(n + 4):nth-child(-n + 6),
+  .zx-bg-candles span:nth-child(n + 10) { display: none; }
 }
 
 @media screen and (max-width: 576px) {
-  .zx-hero { padding: 26px 4% 70px; }
+  .zx-hero { padding: var(--zx-top) 3% 64px; }
+  .zx-screen { aspect-ratio: 4 / 3; }
+  .zx-title { font-size: 6.2vw; }
+  @supports (font-size: 1cqw) { .zx-title { font-size: 7cqw; } }
+  .zx-screen-copy { padding: 9% 5% 0; }
   .zx-lid { border-radius: 12px 12px 6px 6px; }
+  .zx-lid::before { width: 3px; height: 3px; }
   .zx-screen { border-radius: 5px; }
   .zx-screen-chrome i { width: 5px; height: 5px; }
   .zx-screen-chrome span { height: 5px; }
-  .zx-below { padding: 0 14px; }
-  .zx-desc { font-size: 0.95rem; margin-bottom: 22px; }
+  .zx-below { padding: 0 14px; margin-top: 14px; }
+  .zx-desc { font-size: 0.95rem; margin-bottom: 18px; }
   .zx-cta { flex-direction: column; align-items: stretch; gap: 12px; width: 100%; max-width: 340px; margin: 0 auto; }
   .zx-btn { width: 100%; padding: 14px 20px; }
   .zx-ticker-item { font-size: 13px; margin-right: 44px; gap: 12px; }
   .zx-bg-beams { display: none; }
+  .zx-bg-glow { filter: blur(40px); }
+}
+
+/* very small phones (320px) */
+@media screen and (max-width: 360px) {
+  .zx-hero { --zx-lw: 95vw; }
+  .zx-desc { font-size: 0.9rem; line-height: 1.55; }
+  .zx-btn { font-size: 14px; padding: 13px 16px; }
 }
 
 /* ---------- Reduced motion (ticker keeps moving, slower) ---------- */
@@ -512,5 +611,6 @@
     animation: none !important;
   }
   .zx-bg-sweep, .zx-particles { display: none; }
+  .zx-bg-candles { opacity: 1; }
   .zx-ticker-track { animation-duration: 80s; }
 }

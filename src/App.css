@@ -1,44 +1,142 @@
-* {
-  margin: 0;
-  padding: 0;
+/* ============================================================
+   ZONEX – App.css (global styles, black + #E2E205 theme)
+   Works with the new Navbar.css and Hero.css.
+   ============================================================ */
+
+:root {
+  --zx-yellow: #e2e205;
+  --zx-yellow-rgb: 226, 226, 5;
+  --zx-black: #050505;
+  --zx-charcoal: #0c0c0a;
+  --zx-graphite: #111111;
+  --zx-white: #ffffff;
+  --zx-border: rgba(255, 255, 255, 0.09);
+  --zx-navbar-h: 90px; /* space reserved for the floating navbar when jumping to a section */
+}
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-html, body {
-  width: 100%;
-  height: 100%;
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* same yellow haze on black as the hero + navbar, so nothing behind them ever looks like a flat black block */
+  background-color: var(--zx-black);
+  background-image:
+    radial-gradient(ellipse 90% 520px at 50% 0, rgba(var(--zx-yellow-rgb), 0.1) 0%, transparent 70%),
+    repeating-linear-gradient(118deg, rgba(var(--zx-yellow-rgb), 0.04) 0 90px, rgba(var(--zx-yellow-rgb), 0.008) 90px 190px);
+  background-repeat: no-repeat, no-repeat;
+  background-size: 100% 520px, 100% 520px;
+}
+
+body {
   margin: 0;
   padding: 0;
-  background-color: #070d1b; /* Fallback dark background */
-  color: #ffffff;
+  min-width: 320px;
+  background-color: transparent; /* lets the html background above show through */
+  color: var(--zx-white);
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  /* no sideways scrolling on phones (the hero uses a 100vw wrapper) */
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
+/* The default Vite App.css gives #root a max-width, padding and centred text.
+   That creates empty gaps around the hero and navbar, so it is reset here. */
 #root {
   width: 100%;
-  min-height: 100vh;
+  max-width: none;
   margin: 0;
   padding: 0;
+  text-align: left;
 }
 
-/* App container with Background Image and Dark Overlay */
+.App,
 .app {
   width: 100%;
   min-height: 100vh;
   margin: 0;
   padding: 0;
-  position: relative;
-  
-  /* Background image combined with a dark gradient overlay */
-  background: 
-    linear-gradient(
-      180deg, 
-      rgba(7, 13, 27, 0.85) 0%, 
-      rgba(7, 13, 27, 0.92) 50%, 
-      rgba(7, 13, 27, 0.98) 100%
-    ),
-    url('./assets/image copy 2.png') no-repeat center center fixed;
-  
-  background-size: cover;
+  background-color: transparent;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+img {
+  display: block;
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* jumping to #about, #courses ... lands below the floating navbar */
+section[id],
+div[id],
+[id^='about'],
+[id^='why'],
+[id^='courses'],
+[id^='mentors'],
+[id^='contact'] {
+  scroll-margin-top: var(--zx-navbar-h);
+}
+
+::selection {
+  background: var(--zx-yellow);
+  color: #0a0a05;
+}
+
+:focus-visible {
+  outline: 2px solid var(--zx-yellow);
+  outline-offset: 3px;
+}
+
+/* slim dark scrollbar with a yellow thumb */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--zx-yellow-rgb), 0.6) var(--zx-black);
+}
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--zx-black);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--zx-yellow-rgb), 0.55);
+  border-radius: 10px;
+  border: 2px solid var(--zx-black);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--zx-yellow);
+}
+
+@media screen and (max-width: 1099px) {
+  :root {
+    --zx-navbar-h: 78px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

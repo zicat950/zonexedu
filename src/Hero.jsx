@@ -5,15 +5,17 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './Hero.css';
 
 gsap.registerPlugin(ScrollTrigger);
+// iOS / Android: the URL bar hiding must not re-measure the whole hero mid-intro
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const HEADLINE = [
   [
     { text: "KERALA'S", tone: '' },
-    { text: 'FIRST', tone: 'blue' },
+    { text: 'FIRST', tone: 'yellow' },
   ],
   [
-    { text: 'REFUND', tone: '' },
-    { text: 'GUARANTEED', tone: 'blue' },
+    { text: 'REFUND', tone: 'yellow' },
+    { text: 'GUARANTEED', tone: 'yellow' },
   ],
   [
     { text: 'TRADING', tone: '' },
@@ -29,19 +31,33 @@ const tickerItems = [
   { symbol: 'NIKKEI 225', price: '39,120.00', change: '+1.42%', positive: true },
 ];
 
+// decorative floating candles in the background: [left %, height px, bottom %, delay s]
+const BG_CANDLES = [
+  [3, 90, 30, 0], [7, 140, 18, 1.2], [11, 70, 42, 2.1], [15, 110, 12, 0.6],
+  [19, 60, 36, 1.8], [23, 95, 8, 2.6],
+  [77, 95, 10, 0.9], [81, 65, 38, 2.2], [85, 120, 14, 0.3], [89, 80, 34, 1.5],
+  [93, 135, 20, 2.8], [97, 70, 44, 1.1],
+];
+
+/* ====================================================================
+   INTRO SPEED
+   Everything in the intro timeline is multiplied by this number.
+   1 = the fast timing below, 0.7 = even faster, 1.5 = slower.
+   ==================================================================== */
+const INTRO_SPEED = 1;
+
 /* ====================================================================
    Candlestick engine (canvas)
-   - candles build left -> right, then the chart streams like a live market
-   - newest candle is "formed" in real time (close / wicks move)
-   - glowing price line is drawn in, with a glowing head and price badge
    ==================================================================== */
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const easeOut = (t) => 1 - (1 - t) ** 3;
 const lerp = (a, b, t) => a + (b - a) * t;
 
+const YEL = '226,226,5'; // #E2E205
+
 function createChartEngine(canvas) {
   const ctx = canvas.getContext('2d');
-  const V = 30; // candles visible at zoom 1 (fewer = bigger, chunkier candles)
+  const V = 30; // candles visible at zoom 1
   const STEP = 0.75; // seconds per candle while streaming
   let W = 0;
   let H = 0;
@@ -69,10 +85,8 @@ function createChartEngine(canvas) {
       regime.drift = [0.5, 0.5, -0.45, 0.1][Math.floor(Math.random() * 4)];
     }
     regime.len -= 1;
-    // long "premium" candles: tall bodies + long thin wicks
     const vol = 2.2;
     const o = price;
-    // gentle pull toward the middle keeps the price range tight, so every candle looks tall
     const pull = (100 - o) * 0.09;
     const up = Math.random() < 0.5 + regime.drift * 0.3 + pull * 0.08;
     const body = vol * (0.6 + Math.random() * 1.6);
@@ -103,7 +117,9 @@ function createChartEngine(canvas) {
     const cssW = canvas.offsetWidth;
     const cssH = canvas.offsetHeight;
     if (!cssW || !cssH) return;
-    u = Math.min((window.devicePixelRatio || 1) * 1.5, 2.5);
+    // on phones the intro zooms the canvas ~3x, so render it at a higher density to stay sharp
+    const cap = cssW < 700 ? 3.4 : 2.5;
+    u = Math.min((window.devicePixelRatio || 1) * 1.5, cap);
     canvas.width = Math.round(cssW * u);
     canvas.height = Math.round(cssH * u);
     W = canvas.width;
@@ -211,7 +227,7 @@ function createChartEngine(canvas) {
     // grid
     ctx.save();
     ctx.globalAlpha = ga;
-    ctx.strokeStyle = 'rgba(125,216,255,0.09)';
+    ctx.strokeStyle = `rgba(${YEL},0.1)`;
     ctx.lineWidth = u;
     ctx.beginPath();
     for (let k = 0; k <= 4; k += 1) {
@@ -219,7 +235,6 @@ function createChartEngine(canvas) {
       ctx.moveTo(xL, yy);
       ctx.lineTo(xR, yy);
     }
-    // vertical lines drift with the data
     for (let j = 0; j <= n; j += 1) {
       if (j % 6 !== 0) continue;
       const gx = xR - (n - j + age) * dx;
@@ -232,7 +247,7 @@ function createChartEngine(canvas) {
     // axis labels
     const fs = Math.max(8, Math.min(10.5, cssW * 0.012)) * u;
     ctx.font = `600 ${fs}px Inter, sans-serif`;
-    ctx.fillStyle = 'rgba(180,225,255,0.55)';
+    ctx.fillStyle = 'rgba(255,250,190,0.6)';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     for (let k = 0; k <= 4; k += 1) {
@@ -245,17 +260,15 @@ function createChartEngine(canvas) {
     ctx.save();
     items.forEach((it) => {
       const hgt = Math.max(2 * u, it.v * volH * it.s);
-      ctx.fillStyle = it.c >= it.o ? 'rgba(53,167,255,0.28)' : 'rgba(125,216,255,0.14)';
+      ctx.fillStyle = it.c >= it.o ? `rgba(${YEL},0.34)` : 'rgba(255,255,255,0.14)';
       ctx.fillRect(it.x - bw / 2, H - bottom - hgt, bw, hgt);
     });
     ctx.restore();
 
-    // candles: flat solid white bodies, sharp corners, thin straight wicks, no glow
+    // candles: rising = yellow, falling = white; flat bodies, thin straight wicks
     const wickW = Math.max(1.5 * u, bw * 0.1);
     ctx.save();
     ctx.shadowBlur = 0;
-    ctx.fillStyle = '#FFFFFF';
-    ctx.strokeStyle = '#FFFFFF';
 
     // wicks
     ctx.beginPath();
@@ -264,19 +277,23 @@ function createChartEngine(canvas) {
       ctx.moveTo(wx, y(it.o + (it.h - it.o) * it.s));
       ctx.lineTo(wx, y(it.o + (it.l - it.o) * it.s));
     });
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
     ctx.lineWidth = wickW;
     ctx.lineCap = 'butt';
     ctx.stroke();
 
-    // bodies (rising and falling are both solid white rectangles)
-    ctx.beginPath();
-    items.forEach((it) => {
-      const yo = y(it.o);
-      const yc = y(it.o + (it.c - it.o) * it.s);
-      const top = Math.min(yo, yc);
-      ctx.rect(it.x - bw / 2, top, bw, Math.max(3 * u, Math.abs(yo - yc)));
+    // bodies, two batches (up / down)
+    [true, false].forEach((isUp) => {
+      ctx.beginPath();
+      items.forEach((it) => {
+        if ((it.c >= it.o) !== isUp) return;
+        const yo = y(it.o);
+        const yc = y(it.o + (it.c - it.o) * it.s);
+        ctx.rect(it.x - bw / 2, Math.min(yo, yc), bw, Math.max(3 * u, Math.abs(yo - yc)));
+      });
+      ctx.fillStyle = isUp ? '#E2E205' : '#FFFFFF';
+      ctx.fill();
     });
-    ctx.fill();
     ctx.restore();
 
     // glowing price line, drawn in real time
@@ -302,20 +319,20 @@ function createChartEngine(canvas) {
       ctx.clip();
 
       const ag = ctx.createLinearGradient(0, plotTop, 0, plotTop + plotH);
-      ag.addColorStop(0, 'rgba(53,167,255,0.18)');
-      ag.addColorStop(1, 'rgba(20,125,255,0)');
+      ag.addColorStop(0, `rgba(${YEL},0.2)`);
+      ag.addColorStop(1, `rgba(${YEL},0)`);
       ctx.fillStyle = ag;
       ctx.fill(area);
 
       const lg = ctx.createLinearGradient(xL, 0, xR, 0);
-      lg.addColorStop(0, 'rgba(20,125,255,0)');
-      lg.addColorStop(0.35, '#35A7FF');
+      lg.addColorStop(0, `rgba(${YEL},0)`);
+      lg.addColorStop(0.35, '#E2E205');
       lg.addColorStop(1, '#FFFFFF');
       ctx.strokeStyle = lg;
       ctx.lineWidth = 2.6 * u;
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
-      ctx.shadowColor = 'rgba(53,167,255,0.95)';
+      ctx.shadowColor = `rgba(${YEL},0.95)`;
       ctx.shadowBlur = (12 + 10 * S.flash) * u;
       ctx.stroke(line);
       ctx.restore();
@@ -324,9 +341,9 @@ function createChartEngine(canvas) {
       if (S.lineDraw > 0.97) {
         const r = (26 + 18 * S.flash) * u;
         const rg = ctx.createRadialGradient(last.x, last.y, 0, last.x, last.y, r);
-        rg.addColorStop(0, `rgba(190,234,255,${0.6 + 0.3 * S.flash})`);
-        rg.addColorStop(0.45, 'rgba(53,167,255,0.22)');
-        rg.addColorStop(1, 'rgba(53,167,255,0)');
+        rg.addColorStop(0, `rgba(255,255,170,${0.65 + 0.3 * S.flash})`);
+        rg.addColorStop(0.45, `rgba(${YEL},0.24)`);
+        rg.addColorStop(1, `rgba(${YEL},0)`);
         ctx.fillStyle = rg;
         ctx.fillRect(last.x - r, last.y - r, r * 2, r * 2);
         ctx.fillStyle = '#fff';
@@ -341,12 +358,12 @@ function createChartEngine(canvas) {
         const bx = Math.min(last.x + 10 * u, W - tw - 2 * u);
         ctx.beginPath();
         rr(bx, last.y - th / 2, tw, th, th / 2);
-        ctx.fillStyle = 'rgba(7,28,53,0.82)';
+        ctx.fillStyle = 'rgba(12,12,6,0.88)';
         ctx.fill();
-        ctx.strokeStyle = 'rgba(125,216,255,0.5)';
+        ctx.strokeStyle = `rgba(${YEL},0.7)`;
         ctx.lineWidth = u;
         ctx.stroke();
-        ctx.fillStyle = '#fff';
+        ctx.fillStyle = '#E2E205';
         ctx.textAlign = 'center';
         ctx.fillText(label, bx + tw / 2, last.y + u * 0.5);
       }
@@ -381,10 +398,37 @@ const Hero = () => {
   };
 
   /* ------------------------------------------------------------------
-     Cinematic sequence
+     Pull the hero up underneath the floating navbar.
+     ------------------------------------------------------------------ */
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return undefined;
+    const measure = () => {
+      const cur = parseFloat(root.style.getPropertyValue('--zx-pull')) || 0;
+      const natural = root.getBoundingClientRect().top + window.scrollY + cur;
+      const hasNav = !!document.querySelector('.zn-wrap');
+      const pull = hasNav && natural > 0 && natural <= 180 ? Math.round(natural) : 0;
+      root.style.setProperty('--zx-pull', `${pull}px`);
+    };
+    measure();
+    let t = 0;
+    const onResize = () => {
+      clearTimeout(t);
+      t = setTimeout(measure, 150);
+    };
+    window.addEventListener('resize', onResize);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('resize', onResize);
+    };
+  }, []);
+
+  /* ------------------------------------------------------------------
+     Cinematic sequence (identical on desktop, tablet and phone) – FAST version
      1. full-screen candle build  2. camera pulls back to the laptop
      3. heading appears inside the laptop, buttons rise outside
      4. scroll pushes the camera back into the chart
+     Total intro is now ~3.2s (it used to be ~6.2s).
      ------------------------------------------------------------------ */
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -395,6 +439,7 @@ const Hero = () => {
 
     const canvas = one('.zx-chart-canvas');
     const screen = one('.zx-screen');
+    const inner = one('.zx-inner');
     const camScroll = one('.zx-cam--scroll');
     const camIntro = one('.zx-cam--intro');
 
@@ -417,7 +462,7 @@ const Hero = () => {
     });
     ro.observe(screen);
 
-    // camera geometry (uses layout offsets, so it is safe while transforms are active)
+    // camera geometry (layout offsets, so it is safe while transforms are active).
     const geom = () => {
       const inRoot = offsetIn(screen, root);
       const sw = screen.offsetWidth;
@@ -425,7 +470,9 @@ const Hero = () => {
       const cx = inRoot.x + sw / 2;
       const cy = inRoot.y + sh / 2;
       const hw = root.clientWidth;
-      const hh = root.clientHeight - 50; // visible area above the ticker
+      const docTop = root.getBoundingClientRect().top + window.scrollY;
+      const viewH = document.documentElement.clientHeight || window.innerHeight;
+      const hh = Math.max(240, Math.min(root.clientHeight, viewH - docTop) - 50); // 50 = ticker
       const inCam = offsetIn(screen, camIntro);
       return {
         dx: hw / 2 - cx,
@@ -439,6 +486,7 @@ const Hero = () => {
 
     mm.add(
       {
+        mobile: '(max-width: 968.98px)',
         desk: '(min-width: 969px)',
         reduce: '(prefers-reduced-motion: reduce)',
       },
@@ -456,82 +504,104 @@ const Hero = () => {
         }
 
         const kk = desk ? 1 : 0.45; // scroll push-in strength
-        const words = q('.zx-word');
-        const shade = one('.zx-screen-shade');
-        const glow = q('.zx-stage-glow, .zx-desk-glow');
-        const beams = one('.zx-bg-beams');
-        const desc = one('.zx-desc');
-        const btns = q('.zx-btn');
-        const g0 = geom();
+        let tl = null;
+        let st = null;
+        let dead = false;
 
-        /* ---------- initial state: camera inside the screen ---------- */
-        gsap.set([camScroll, camIntro], { transformOrigin: g0.origin });
-        gsap.set(camIntro, { x: g0.dx, y: g0.dy, scale: g0.fill });
-        gsap.set(words, { yPercent: 115, opacity: 0, filter: 'blur(6px)' });
-        gsap.set([desc, ...btns], { opacity: 0, y: 18 });
-        gsap.set([shade, ...glow, beams], { opacity: 0 });
+        // hide the hero until the first frame of the intro is positioned (no flash of the final layout)
+        gsap.set(inner, { autoAlpha: 0 });
 
-        const tl = gsap.timeline({ delay: 0.2 });
+        const begin = () => {
+          if (dead) return;
+          const words = q('.zx-word');
+          const shade = one('.zx-screen-shade');
+          const glow = q('.zx-stage-glow, .zx-desk-glow');
+          const beams = one('.zx-bg-beams');
+          const desc = one('.zx-desc');
+          const btns = q('.zx-btn');
+          const g0 = geom();
+          const k = INTRO_SPEED;
 
-        // 1) candles build across the full screen, camera drifts in slowly
-        tl.to(S, { reveal: 1, duration: 2.3, ease: 'power1.inOut', onComplete: () => { S.running = true; } }, 0)
-          .to(camIntro, { scale: g0.fill * 1.05, duration: 2.7, ease: 'none' }, 0);
+          /* ---------- initial state: camera inside the screen ---------- */
+          gsap.set([camScroll, camIntro], { transformOrigin: g0.origin });
+          gsap.set(camIntro, { x: g0.dx, y: g0.dy, scale: g0.fill });
+          gsap.set(words, { yPercent: 115, opacity: 0, filter: 'blur(6px)' });
+          gsap.set([desc, ...btns], { opacity: 0, y: 18 });
+          gsap.set([shade, ...glow, beams], { opacity: 0 });
+          gsap.set(inner, { autoAlpha: 1 });
 
-        // 2) pull back: the chart shrinks into the laptop screen
-        tl.to(camIntro, { x: 0, y: 0, scale: 1, duration: 2.3, ease: 'power3.inOut' }, 2.7)
-          .fromTo(camIntro, { rotationY: 0 }, { rotationY: desk ? -9 : -5, duration: 1.2, ease: 'sine.inOut' }, 2.7)
-          .to(camIntro, { rotationY: 0, duration: 1.4, ease: 'power3.out' }, 3.9);
-        if (desk) {
-          tl.fromTo(camIntro, { filter: 'blur(0px)' }, { filter: 'blur(3px)', duration: 0.4, yoyo: true, repeat: 1, ease: 'sine.inOut', onComplete: () => gsap.set(camIntro, { clearProps: 'filter' }) }, 2.8);
-        }
-        tl.to(glow, { opacity: 1, duration: 1.8, ease: 'power2.out' }, 3.0)
-          .to(beams, { opacity: 1, duration: 2, ease: 'power2.out' }, 3.0)
-          .to(S, { lineDraw: 1, duration: 1.8, ease: 'power2.inOut' }, 3.0);
+          tl = gsap.timeline({ delay: 0.02 });
 
-        // 3) chart settles into the lower part of the screen, heading comes in
-        tl.to(S, { topBase: 0.4, duration: 1.5, ease: 'power3.inOut' }, 3.7)
-          .to(shade, { opacity: 1, duration: 1.2 }, 3.8)
-          .to(words, { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 1, ease: 'expo.out', stagger: 0.11, onComplete: () => gsap.set(words, { clearProps: 'filter' }) }, 4.2)
-          .to(desc, { opacity: 1, y: 0, duration: 1, ease: 'power3.out', clearProps: 'transform,opacity' }, 5.0)
-          .to(btns, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.12, clearProps: 'transform,opacity' }, 5.25);
+          // 1) candles build across the full screen, camera drifts in slowly
+          tl.to(S, { reveal: 1, duration: 1.0 * k, ease: 'power1.inOut', onComplete: () => { S.running = true; } }, 0)
+            .to(camIntro, { scale: g0.fill * 1.04, duration: 1.2 * k, ease: 'none' }, 0);
 
-        /* ---------- scroll: camera pushes back into the chart ---------- */
-        const st = gsap.timeline({
-          defaults: { ease: 'none' },
-          scrollTrigger: {
-            trigger: root,
-            start: 0,
-            end: () => `+=${Math.round(root.offsetHeight * 0.85)}`,
-            scrub: 0.9,
-            invalidateOnRefresh: true,
-            onRefreshInit: () => {
-              gsap.set([camScroll, camIntro], { transformOrigin: geom().origin });
+          // 2) pull back: the chart shrinks into the laptop screen
+          tl.to(camIntro, { x: 0, y: 0, scale: 1, duration: 1.1 * k, ease: 'power3.inOut' }, 1.15 * k)
+            .fromTo(camIntro, { rotationY: 0 }, { rotationY: desk ? -9 : -5, duration: 0.6 * k, ease: 'sine.inOut' }, 1.15 * k)
+            .to(camIntro, { rotationY: 0, duration: 0.7 * k, ease: 'power3.out' }, 1.75 * k);
+          if (desk) {
+            tl.fromTo(camIntro, { filter: 'blur(0px)' }, { filter: 'blur(3px)', duration: 0.2 * k, yoyo: true, repeat: 1, ease: 'sine.inOut', onComplete: () => gsap.set(camIntro, { clearProps: 'filter' }) }, 1.2 * k);
+          }
+          tl.to(glow, { opacity: 1, duration: 0.9 * k, ease: 'power2.out' }, 1.4 * k)
+            .to(beams, { opacity: 1, duration: 1 * k, ease: 'power2.out' }, 1.4 * k)
+            .to(S, { lineDraw: 1, duration: 0.9 * k, ease: 'power2.inOut' }, 1.4 * k);
+
+          // 3) chart settles into the lower part of the screen, heading comes in
+          tl.to(S, { topBase: 0.4, duration: 0.8 * k, ease: 'power3.inOut' }, 1.7 * k)
+            .to(shade, { opacity: 1, duration: 0.6 * k }, 1.75 * k)
+            .to(words, { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 0.6 * k, ease: 'expo.out', stagger: 0.07 * k, onComplete: () => gsap.set(words, { clearProps: 'filter' }) }, 1.95 * k)
+            .to(desc, { opacity: 1, y: 0, duration: 0.6 * k, ease: 'power3.out', clearProps: 'transform,opacity' }, 2.35 * k)
+            .to(btns, { opacity: 1, y: 0, duration: 0.5 * k, ease: 'power3.out', stagger: 0.08 * k, clearProps: 'transform,opacity' }, 2.5 * k);
+
+          /* ---------- scroll: camera pushes back into the chart ---------- */
+          st = gsap.timeline({
+            defaults: { ease: 'none' },
+            scrollTrigger: {
+              trigger: root,
+              start: 0,
+              end: () => `+=${Math.round(root.offsetHeight * 0.85)}`,
+              scrub: 0.9,
+              invalidateOnRefresh: true,
+              onRefreshInit: () => {
+                gsap.set([camScroll, camIntro], { transformOrigin: geom().origin });
+              },
+              onUpdate: (self) => {
+                scrollProgress.current = self.progress;
+                S.scrollT = self.progress;
+              },
             },
-            onUpdate: (self) => {
-              scrollProgress.current = self.progress;
-              S.scrollT = self.progress;
+          });
+
+          st.to(
+            camScroll,
+            {
+              x: () => geom().dx * kk,
+              y: () => geom().dy * kk,
+              scale: () => 1 + (geom().fill - 1) * kk,
+              ease: 'power2.in',
+              duration: 1,
             },
-          },
+            0
+          )
+            .to(one('.zx-screen-copy'), { opacity: 0, y: -12, duration: 0.45 }, 0.03)
+            .to(one('.zx-desc-wrap'), { opacity: 0, duration: 0.4 }, 0);
+        };
+
+        // wait briefly for web fonts, then start on the next frame.
+        // The 400ms cap guarantees the intro can never be delayed on a slow phone connection.
+        const fontsReady = (document.fonts && document.fonts.ready) || Promise.resolve();
+        Promise.race([fontsReady, new Promise((r) => setTimeout(r, 400))]).then(() => {
+          requestAnimationFrame(begin);
         });
 
-        st.to(
-          camScroll,
-          {
-            x: () => geom().dx * kk,
-            y: () => geom().dy * kk,
-            scale: () => 1 + (geom().fill - 1) * kk,
-            ease: 'power2.in',
-            duration: 1,
-          },
-          0
-        )
-          .to(one('.zx-screen-copy'), { opacity: 0, y: -12, duration: 0.45 }, 0.03)
-          .to(one('.zx-desc-wrap'), { opacity: 0, duration: 0.4 }, 0);
-
         return () => {
-          tl.kill();
-          if (st.scrollTrigger) st.scrollTrigger.kill();
-          st.kill();
+          dead = true;
+          if (tl) tl.kill();
+          if (st) {
+            if (st.scrollTrigger) st.scrollTrigger.kill();
+            st.kill();
+          }
         };
       }
     );
@@ -545,7 +615,7 @@ const Hero = () => {
   }, []);
 
   /* ------------------------------------------------------------------
-     Subtle background particles (canvas, paused when off-screen)
+     Subtle yellow background particles (canvas, paused when off-screen)
      ------------------------------------------------------------------ */
   useEffect(() => {
     const root = rootRef.current;
@@ -567,7 +637,7 @@ const Hero = () => {
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = window.innerWidth <= 968 ? 14 : 34;
+      const n = window.innerWidth <= 968 ? 16 : 38;
       parts = Array.from({ length: n }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
@@ -589,10 +659,10 @@ const Hero = () => {
           p.y = h + 10;
           p.x = Math.random() * w;
         }
-        const a = (0.12 + 0.4 * p.z) * (0.65 + 0.35 * Math.sin((t / 1000) * p.sp + p.ph));
+        const a = (0.12 + 0.45 * p.z) * (0.65 + 0.35 * Math.sin((t / 1000) * p.sp + p.ph));
         const x = p.x + Math.sin((t / 4000) * p.sp + p.ph) * 6;
         const y = p.y - s * p.z * 90;
-        c.fillStyle = p.z > 0.75 ? `rgba(255,255,255,${a})` : `rgba(125,216,255,${a})`;
+        c.fillStyle = p.z > 0.8 ? `rgba(255,255,255,${a})` : `rgba(226,226,5,${a})`;
         c.beginPath();
         c.arc(x, y, 0.5 + p.z * 1.4, 0, 6.2832);
         c.fill();
@@ -641,6 +711,11 @@ const Hero = () => {
         <div className="zx-bg-beams"></div>
         <div className="zx-bg-glow zx-bg-glow--a"></div>
         <div className="zx-bg-glow zx-bg-glow--b"></div>
+        <div className="zx-bg-candles">
+          {BG_CANDLES.map(([x, h, b, d], i) => (
+            <span key={i} style={{ '--x': `${x}%`, '--h': `${h}px`, '--b': `${b}%`, '--d': `${d}s` }}></span>
+          ))}
+        </div>
         <div className="zx-bg-sweep"></div>
         <canvas className="zx-particles"></canvas>
       </div>
@@ -664,7 +739,7 @@ const Hero = () => {
 
                     {/* HEADING lives inside the laptop screen */}
                     <div className="zx-screen-copy">
-                      <h1 className="zx-title" aria-label="Kerala's first refund guaranteed trading academy">
+                      <h1 className="zx-title" aria-label="Kerala's first refund  guaranteed trading academy">
                         {HEADLINE.map((line, li) => (
                           <span className="zx-line" key={li} aria-hidden="true">
                             {line.map((word) => {
